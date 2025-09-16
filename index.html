@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🚗 Ultimate Vehicle Factory Enhanced</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      background: radial-gradient(circle at center, #2c3e50, #4ca1af);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .app {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 650px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0, 255, 200, 0.5);
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2.4em;
+      text-shadow: 0 0 8px #00ffe0;
+    }
+    select, button {
+      margin: 10px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      box-shadow: 0 0 8px rgba(0, 255, 200, 0.4);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    button:hover {
+      background: rgba(255,255,255,0.4);
+      color: #000;
+    }
+    .vehicle-card {
+      display: none;
+      margin-top: 30px;
+      padding: 25px;
+      border-radius: 20px;
+      backdrop-filter: blur(15px);
+      background: rgba(255,255,255,0.1);
+      box-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+      animation: fadeIn 0.6s;
+      text-align: left;
+    }
+    .vehicle-card i {
+      font-size: 60px;
+      margin-bottom: 15px;
+      color: #00ffc3;
+      animation: bounce 1.5s infinite;
+      display: block;
+      text-align: center;
+    }
+    .vehicle-card h2 {
+      font-size: 1.8em;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .vehicle-card p {
+      font-size: 1em;
+      margin: 6px 0;
+      color: #e0e0e0;
+    }
+    .error {
+      margin-top: 20px;
+      color: #ff6b6b;
+      font-weight: bold;
+    }
+    @keyframes bounce { 0%,100% {transform: translateY(0);} 50% {transform: translateY(-10px);} }
+    @keyframes fadeIn { from {opacity: 0; transform: scale(0.95);} to {opacity: 1; transform: scale(1);} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🚗 Vehicle Factory Enhanced</h1>
+    <select id="typeSelect" onchange="populateModels()">
+      <option value="">-- Select Vehicle Type --</option>
+      <option value="hatchback">Hatchback</option>
+      <option value="sedan">Sedan</option>
+      <option value="compact_suv">Compact SUV</option>
+      <option value="midsize_suv">Midsize SUV</option>
+      <option value="fullsize_suv">Full‑size SUV</option>
+      <option value="mpv">MPV / Minivan</option>
+      <option value="pickup">Pickup Truck</option>
+      <option value="electric">Electric Car</option>
+      <option value="luxury_sedan">Luxury Sedan</option>
+    </select>
+
+    <select id="modelSelect">
+      <option value="">-- Select Model --</option>
+    </select>
+
+    <button onclick="showInfo()">Show Details</button>
+
+    <div class="vehicle-card" id="infoCard">
+      <i id="vehicleIcon" class="fas fa-car"></i>
+      <h2 id="vehicleName"></h2>
+      <p id="vehicleCategory"></p>
+      <p id="vehiclePrice"></p>
+      <p id="vehicleAC"></p>
+      <p id="vehicleCapacity"></p>
+      <p id="vehicleDesc"></p>
+    </div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <script>
+    const data = {
+      hatchback: [
+        { model: "Maruti Alto", price: "₹4.2–6.2L", ac: "Yes", capacity: 5, desc: "Entry-level hatchback", icon: "fa-car-side" },
+        { model: "Hyundai Grand i10", price: "₹5.9–8.5L", ac: "Yes", capacity: 5, desc: "Feature-rich city car", icon: "fa-car-side" }
+      ],
+      sedan: [
+        { model: "Honda City", price: "₹12–15L", ac: "Yes", capacity: 5, desc: "Premium mid-size sedan", icon: "fa-car" },
+        { model: "Maruti Ciaz", price: "₹9.4–12.3L", ac: "Yes", capacity: 5, desc: "Spacious and efficient", icon: "fa-car" }
+      ],
+      compact_suv: [
+        { model: "Tata Nexon", price: "₹8–15.6L", ac: "Yes", capacity: 5, desc: "Best-selling compact SUV", icon: "fa-suv" },
+        { model: "Kia Sonet", price: "₹7.8–14.9L", ac: "Yes", capacity: 5, desc: "Stylish, feature-loaded SUV", icon: "fa-suv" },
+        { model: "Renault Kiger", price: "₹6.5–11.2L", ac: "Yes", capacity: 5, desc: "Value-packed offering", icon: "fa-suv" }
+      ],
+      midsize_suv: [
+        { model: "Hyundai Creta", price: "₹11.1–20.5L", ac: "Yes", capacity: 5, desc: "Premium mid-size SUV", icon: "fa-suv" },
+        { model: "Mahindra XUV700", price: "₹14.5–25.1L", ac: "Yes", capacity: 7, desc: "Tech-loaded family SUV", icon: "fa-suv" }
+      ],
+      fullsize_suv: [
+        { model: "Toyota Fortuner", price: "₹36–52L", ac: "Yes", capacity: 7, desc: "Rugged 7-seater SUV", icon: "fa-truck-monster" }
+      ],
+      mpv: [
+        { model: "Maruti Ertiga", price: "₹8.9–13.2L", ac: "Yes", capacity: 7, desc: "7-seater MPV", icon: "fa-shuttle-van" },
+        { model: "Tata Innova Crysta", price: "₹19–26L", ac: "Yes", capacity: 7, desc: "Premium MPV", icon: "fa-shuttle-van" }
+      ],
+      pickup: [
+        { model: "Tata Ace", price: "₹2.2–3.3L", ac: "No", capacity: 2, desc: "Reliable mini truck", icon: "fa-truck" }
+      ],
+      electric: [
+        { model: "Tata Nexon EV", price: "₹14–17L", ac: "Yes", capacity: 5, desc: "Popular electric SUV", icon: "fa-bolt-car" },
+        { model: "MG ZS EV", price: "₹24–26L", ac: "Yes", capacity: 5, desc: "Connected electric SUV", icon: "fa-bolt-car" }
+      ],
+      luxury_sedan: [
+        { model: "Mercedes C-Class", price: "₹46–53L", ac: "Yes", capacity: 5, desc: "Compact luxury sedan", icon: "fa-car" },
+        { model: "BMW 5 Series", price: "₹64–72L", ac: "Yes", capacity: 5, desc: "Executive luxury sedan", icon: "fa-car" }
+      ]
+    };
+
+    function populateModels() {
+      const type = document.getElementById("typeSelect").value;
+      const modelSel = document.getElementById("modelSelect");
+      modelSel.innerHTML = '<option value="">-- Select Model --</option>';
+      if (data[type]) {
+        data[type].forEach((m, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = m.model;
+          modelSel.appendChild(opt);
+        });
+      }
+    }
+
+    function showInfo() {
+      const type = document.getElementById("typeSelect").value;
+      const idx = document.getElementById("modelSelect").value;
+      const card = document.getElementById("infoCard");
+      const err = document.getElementById("error");
+
+      if (!type || idx === "") {
+        err.textContent = "Please select both vehicle type and model.";
+        card.style.display = "none";
+        return;
+      }
+
+      const v = data[type][idx];
+      document.getElementById("vehicleName").textContent = v.model;
+      document.getElementById("vehicleCategory").textContent = Category: ${type.replace(/_/g, ' ').toUpperCase()};
+      document.getElementById("vehiclePrice").textContent = Price: ${v.price};
+      document.getElementById("vehicleAC").textContent = Air Conditioning: ${v.ac};
+      document.getElementById("vehicleCapacity").textContent = Seating Capacity: ${v.capacity};
+      document.getElementById("vehicleDesc").textContent = v.desc;
+      document.getElementById("vehicleIcon").className = fas ${v.icon};
+      card.style.display = "block";
+      err.textContent = "";
+    }
+  </script>
+</body>
+</html>
